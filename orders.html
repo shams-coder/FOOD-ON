@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodExpress - My Orders</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #2c3e50;
+            --accent-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background-color: var(--light-bg);
+            padding-top: 80px;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-color) !important;
+        }
+
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: #e55a2b;
+            border-color: #e55a2b;
+        }
+
+        .order-item {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .order-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .order-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 100px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .order-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-preparing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-ready {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-delivered {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .empty-cart i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 40px 0 20px 0;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .order-summary {
+                position: static;
+                margin-top: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">
+                <i class="fas fa-utensils"></i> FoodExpress
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./restaurants.html">Restaurants</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./orders.html">My Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./wishlist.html">Wishlist</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./payment.html">Payment</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-2">My Orders</h1>
+            <p class="lead mb-0">Manage your current orders and view order history</p>
+        </div>
+    </section>
+
+    <!-- Orders Content -->
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Current Orders Tab -->
+                <div class="d-flex mb-4">
+                    <button class="btn btn-primary me-3 active" onclick="showTab('current')">Current Orders</button>
+                    <button class="btn btn-outline-primary" onclick="showTab('history')">Order History</button>
+                </div>
+
+                <!-- Current Orders -->
+                <div id="currentOrders">
+                    <!-- Order Item 1 -->
+                    <div class="order-item">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h6 class="mb-1">Order #12345</h6>
+                                <small class="text-muted">Pizza Palace • Ordered 25 min ago</small>
+                            </div>
+                            <span class="order-status status-preparing">Preparing</span>
+                        </div>
+                        
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200" class="img-fluid rounded" alt="Pizza">
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="mb-1">Margherita Pizza</h5>
+                                <p class="text-muted mb-2">Fresh tomatoes, mozzarella cheese, basil leaves</p>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-primary fw-bold me-3">₹299</span>
+                                    <div class="quantity-control">
+                                        <button class="quantity-btn" onclick="updateQuantity(this, -1)">-</button>
+                                        <span class="fw-bold mx-2">2</span>
+                                        <button class="quantity-btn" onclick="updateQuantity(this, 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button class="btn btn-outline-primary btn-sm mb-2" onclick="trackOrder('12345')">
+                                    <i class="fas fa-map-marker-alt"></i> Track
+                                </button>
+                                <br>
+                                <button class="btn btn-outline-danger btn-sm" onclick="cancelOrder('12345')">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="progress mt-3" style="height: 6px;">
+                            <div class="progress-bar" role="progressbar" style="width: 60%"></div>
+                        </div>
+                        <small class="text-muted">Estimated delivery: 15-20 minutes</small>
+                    </div>
+
+                    <!-- Order Item 2 -->
+                    <div class="order-item">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h6 class="mb-1">Order #12346</h6>
+                                <small class="text-muted">Burger House • Ordered 10 min ago</small>
+                            </div>
+                            <span class="order-status status-ready">Ready</span>
+                        </div>
+                        
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200" class="img-fluid rounded" alt="Burger">
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="mb-1">Chicken Burger</h5>
+                                <p class="text-muted mb-2">Grilled chicken patty, lettuce, tomato, cheese</p>
+                                <div class="d-flex align-items-center">
+                                    <span class="text-primary fw-bold me-3">₹199</span>
+                                    <div class="quantity-control">
+                                        <button class="quantity-btn" onclick="updateQuantity(this, -1)">-</button>
+                                        <span class="fw-bold mx-2">1</span>
+                                        <button class="quantity-btn" onclick="updateQuantity(this, 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button class="btn btn-outline-primary btn-sm mb-2" onclick="trackOrder('12346')">
+                                    <i class="fas fa-map-marker-alt"></i> Track
+                                </button>
+                                <br>
+                                <button class="btn btn-outline-danger btn-sm" onclick="cancelOrder('12346')">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="progress mt-3" style="height: 6px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 100%"></div>
+                        </div>
+                        <small class="text-success">Ready for pickup! Delivery arriving soon.</small>
+                    </div>
+                </div>
+
+                <!-- Order History -->
+                <div id="orderHistory" style="display: none;">
+                    <!-- Past Order 1 -->
+                    <div class="order-item">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h6 class="mb-1">Order #12340</h6>
+                                <small class="text-muted">Spice Garden • Delivered 2 days ago</small>
+                            </div>
+                            <span class="order-status status-delivered">Delivered</span>
+                        </div>
+                        
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                <img src="https://images.unsplash.com/photo-1565299585323-38174c5b6edc?w=200" class="img-fluid rounded" alt="Biryani">
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="mb-1">Chicken Biryani</h5>
+                                <p class="text-muted mb-2">Aromatic basmati rice with tender chicken pieces</p>
+                                <span class="text-primary fw-bold">₹349 × 1</span>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button class="btn btn-outline-primary btn-sm mb-2" onclick="reorder('12340')">
+                                    <i class="fas fa-redo"></i> Reorder
+                                </button>
+                                <br>
+                                <button class="btn btn-outline-warning btn-sm" onclick="rateOrder('12340')">
+                                    <i class="fas fa-star"></i> Rate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Past Order 2 -->
+                    <div class="order-item">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h6 class="mb-1">Order #12339</h6>
+                                <small class="text-muted">Sushi Zone • Delivered 5 days ago</small>
+                            </div>
+                            <span class="order-status status-delivered">Delivered</span>
+                        </div>
+                        
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=200" class="img-fluid rounded" alt="Sushi">
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="mb-1">Sushi Platter</h5>
+                                <p class="text-muted mb-2">Mixed sushi platter with fresh fish and vegetables</p>
+                                <span class="text-primary fw-bold">₹899 × 1</span>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button class="btn btn-outline-primary btn-sm mb-2" onclick="reorder('12339')">
+                                    <i class="fas fa-redo"></i> Reorder
+                                </button>
+                                <br>
+                                <div class="text-warning">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="col-lg-4">
+                <div class="order-summary">
+                    <h5 class="mb-3">Order Summary</h5>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Margherita Pizza × 2</span>
+                        <span>₹598</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Chicken Burger × 1</span>
+                        <span>₹199</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>₹797</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Fee</span>
+                        <span>₹50</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax</span>
+                        <span>₹42</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold mb-3">
+                        <span>Total</span>
+                        <span>₹889</span>
+                    </div>
+                    <a href="payment.html" class="btn btn-primary w-100 mb-3">Proceed to Payment</a>
+                    <a href="restaurants.html" class="btn btn-outline-primary w-100">Add More Items</a>
+                </div>
+
+                <!-- Delivery Info -->
+                <div class="order-summary mt-4">
+                    <h6 class="mb-3"><i class="fas fa-map-marker-alt text-primary"></i> Delivery Address</h6>
+                    <p class="mb-2"><strong>John Doe</strong></p>
+                    <p class="text-muted mb-2">123 Main Street, Near City Mall<br>Nagpur, Maharashtra 440001</p>
+                    <p class="text-muted mb-3"><i class="fas fa-phone"></i> +91 98765 43210</p>
+                    <button class="btn btn-outline-primary btn-sm w-100">Change Address</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fas fa-utensils"></i> FoodExpress</h5>
+                    <p>Delivering delicious food to your doorstep with love and care. Your satisfaction is our priority.</p>
+                    <div class="social-links">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="../index.html" class="text-white-50">Home</a></li>
+                        <li><a href="restaurants.html" class="text-white-50">Restaurants</a></li>
+                        <li><a href="orders.html" class="text-white-50">My Orders</a></li>
+                        <li><a href="wishlist.html" class="text-white-50">Wishlist</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Support</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">Help Center</a></li>
+                        <li><a href="#" class="text-white-50">Terms of Service</a></li>
+                        <li><a href="#" class="text-white-50">Privacy Policy</a></li>
+                        <li><a href="#" class="text-white-50">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Contact Info</h6>
+                    <p class="text-white-50"><i class="fas fa-phone"></i> +91 98765 43210</p>
+                    <p class="text-white-50"><i class="fas fa-envelope"></i> support@foodexpress.com</p>
+                    <p class="text-white-50"><i class="fas fa-map-marker-alt"></i> Nagpur, Maharashtra, India</p>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p class="mb-0 text-white-50">&copy; 2025 FoodExpress. All rights reserved.</p>
+                </div>
+            </div>
+        </div>

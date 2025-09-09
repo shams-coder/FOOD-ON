@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodExpress - Restaurants</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #2c3e50;
+            --accent-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            padding-top: 80px;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-color) !important;
+        }
+
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: #e55a2b;
+            border-color: #e55a2b;
+        }
+
+        .restaurant-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .search-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 60px 0;
+        }
+
+        .search-box {
+            border-radius: 50px;
+            border: none;
+            padding: 15px 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-btn {
+            border-radius: 50px;
+            padding: 15px 30px;
+            border: none;
+            background: white;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-btn {
+            border: 2px solid #e9ecef;
+            background: white;
+            color: var(--dark-text);
+            border-radius: 25px;
+            padding: 8px 20px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .rating-stars {
+            color: #ffc107;
+        }
+
+        .delivery-time {
+            background: var(--light-bg);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .cuisine-type {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 40px 0 20px 0;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .search-section {
+                padding: 40px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+     <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">
+                <i class="fas fa-utensils"></i> FoodExpress
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./restaurants.html">Restaurants</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./orders.html">My Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./wishlist.html">Wishlist</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./payment.html">Payment</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container text-center">
+            <h1 class="display-5 fw-bold mb-4">Find Your Favorite Restaurant</h1>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="d-flex">
+                        <input type="text" class="form-control search-box me-3"
+                            placeholder="Search for restaurants or cuisines...">
+                        <button class="btn search-btn">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="filter-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0">24 restaurants found</h5>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn filter-btn active">All</button>
+                    <button class="btn filter-btn">Fast Food</button>
+                    <button class="btn filter-btn">Pizza</button>
+                    <button class="btn filter-btn">Indian</button>
+                    <button class="btn filter-btn">Chinese</button>
+                    <button class="btn filter-btn">Italian</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Restaurants Grid -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <!-- Restaurant 1 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card restaurant-card h-100" onclick="selectRestaurant('Pizza Palace')">
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400"
+                            class="card-img-top" alt="Pizza Palace">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">Pizza Palace</h5>
+                                <button class="btn btn-sm border-0" onclick="addToWishlist(event)">
+                                    <i class="far fa-heart text-muted"></i>
+                                </button>
+                            </div>
+                            <p class="cuisine-type mb-2">Italian • Pizza • Pasta</p>
+                            <p class="card-text text-muted">Authentic Italian pizzas with fresh ingredients and
+                                traditional recipes.</p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span class="text-dark ms-1">4.8</span>
+                                </div>
+                                <span class="delivery-time">30-40 min</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-success fw-bold">₹200 for two</span>
+                                <span class="badge bg-success">Free Delivery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurant 2 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card restaurant-card h-100" onclick="selectRestaurant('Burger House')">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"
+                            class="card-img-top" alt="Burger House">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">Burger House</h5>
+                                <button class="btn btn-sm border-0" onclick="addToWishlist(event)">
+                                    <i class="far fa-heart text-muted"></i>
+                                </button>
+                            </div>
+                            <p class="cuisine-type mb-2">American • Burgers • Fast Food</p>
+                            <p class="card-text text-muted">Juicy burgers made with premium beef and fresh vegetables.
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <span class="text-dark ms-1">4.5</span>
+                                </div>
+                                <span class="delivery-time">20-30 min</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-success fw-bold">₹300 for two</span>
+                                <span class="badge bg-warning text-dark">₹30 Delivery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurant 3 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card restaurant-card h-100" onclick="selectRestaurant('Spice Garden')">
+                        <img src="data:image/webp;base64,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"
+                            class="card-img-top" alt="Spice Garden">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">Spice Garden</h5>
+                                <button class="btn btn-sm border-0" onclick="addToWishlist(event)">
+                                    <i class="far fa-heart text-muted"></i>
+                                </button>
+                            </div>
+                            <p class="cuisine-type mb-2">Indian • North Indian • Biryani</p>
+                            <p class="card-text text-muted">Authentic Indian cuisine with rich flavors and aromatic
+                                spices.</p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span class="text-dark ms-1">4.9</span>
+                                </div>
+                                <span class="delivery-time">25-35 min</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-success fw-bold">₹400 for two</span>
+                                <span class="badge bg-success">Free Delivery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurant 4 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card restaurant-card h-100" onclick="selectRestaurant('Sushi Zone')">
+                        <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=400" class="card-img-top"
+                            alt="Sushi Zone">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">Sushi Zone</h5>
+                                <button class="btn btn-sm border-0" onclick="addToWishlist(event)">
+                                    <i class="far fa-heart text-muted"></i>
+                                </button>
+                            </div>
+                            <p class="cuisine-type mb-2">Japanese • Sushi • Asian</p>
+                            <p class="card-text text-muted">Fresh sushi and sashimi prepared by expert Japanese chefs.
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <span class="text-dark ms-1">4.6</span>
+                                </div>
+                                <span class="delivery-time">35-45 min</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-success fw-bold">₹800 for two</span>
+                                <span class="badge bg-warning text-dark">₹50 Delivery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurant 5 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card restaurant-card h-100" onclick="selectRestaurant('Taco Bell')">
+                        <img src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=400"
+                            class="card-img-top" alt="Taco Bell">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">Taco Bell</h5>
+                                <button class="btn btn-sm border-0" onclick="addToWishlist(event)">
+                                    <i class="far fa-heart text-muted"></i>
+                                </button>
+                            </div>
+                            <p class="cuisine-type mb-2">Mexican • Fast Food • Wraps</p>
+                            <p class="card-text text-muted">Delicious Mexican-inspired fast food with fresh ingredients.
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <span class="text-dark ms-1">4.3</span>
+                                </div>
+                                <span class="delivery-time">25-35 min</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-success fw-bold">₹250 for two</span>
+                                <span class="badge bg-success">Free Delivery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurant 6 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card restaurant-card h-100" onclick="selectRestaurant('Cafe Mocha')">
+                        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400" class="card-img-top"
+                            alt="Cafe Mocha">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">Cafe Mocha</h5>
+                                <button class="btn btn-sm border-0" onclick="addToWishlist(event)">
+                                    <i class="far fa-heart text-muted"></i>
+                                </button>
+                            </div>
+                            <p class="cuisine-type mb-2">Cafe • Coffee • Snacks</p>
+                            <p class="card-text text-muted">Premium coffee and light snacks in a cozy atmosphere.</p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span class="text-dark ms-1">4.7</span>
+                                </div>
+                                <span class="delivery-time">15-25 min</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-success fw-bold">₹150 for two</span>
+                                <span class="badge bg-warning text-dark">₹20 Delivery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Load More Button -->
+            <div class="text-center mt-4">
+                <button class="btn btn-outline-primary btn-lg" onclick="loadMore()">Load More Restaurants</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+     <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fas fa-utensils"></i> FoodExpress</h5>
+                    <p>Delivering delicious food to your doorstep with love and care. Your satisfaction is our priority.</p>
+                    <div class="social-links">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="../index.html" class="text-white-50">Home</a></li>
+                        <li><a href="restaurants.html" class="text-white-50">Restaurants</a></li>
+                        <li><a href="orders.html" class="text-white-50">My Orders</a></li>
+                        <li><a href="wishlist.html" class="text-white-50">Wishlist</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Support</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">Help Center</a></li>
+                        <li><a href="#" class="text-white-50">Terms of Service</a></li>
+                        <li><a href="#" class="text-white-50">Privacy Policy</a></li>
+                        <li><a href="#" class="text-white-50">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Contact Info</h6>
+                    <p class="text-white-50"><i class="fas fa-phone"></i> +91 98765 43210</p>
+                    <p class="text-white-50"><i class="fas fa-envelope"></i> support@foodexpress.com</p>
+                    <p class="text-white-50"><i class="fas fa-map-marker-alt"></i> Nagpur, Maharashtra, India</p>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p class="mb-0 text-white-50">&copy; 2025 FoodExpress. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Restaurant Selection
+        function selectRestaurant(restaurantName) {
+            alert(`You selected ${restaurantName}! Menu items would be displayed here.`);
+            // In a real app, this would redirect to menu page
+        }
+
+        // Add to Wishlist
+        function addToWishlist(event) {
+            event.stopPropagation();
+            const heartIcon = event.target;
+
+            if (heartIcon.classList.contains('far')) {
+                heartIcon.classList.remove('far', 'text-muted');
+                heartIcon.classList.add('fas', 'text-danger');
+                alert('Added to wishlist!');
+            } else {
+                heartIcon.classList.remove('fas', 'text-danger');
+                heartIcon.classList.add('far', 'text-muted');
+                alert('Removed from wishlist!');
+            }
+        }
+
+        // Filter Functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                const filterType = this.textContent;
+                alert(`Filtering by: ${filterType}`);
+                // In a real app, this would filter restaurants
+            });
+        });
+
+        // Load More Restaurants
+        function loadMore() {
+            alert('Loading more restaurants...');
+            // In a real app, this would load more restaurant data
+        }
+
+        // Search Functionality
+        document.querySelector('.search-btn').addEventListener('click', function () {
+            const searchTerm = document.querySelector('.search-box').value;
+            if (searchTerm) {
+                alert(`Searching for: ${searchTerm}`);
+                // In a real app, this would filter results
+            }
+        });
+    </script>
+</body>
+
+</html>

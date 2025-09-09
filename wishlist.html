@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodExpress - My Wishlist</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #2c3e50;
+            --accent-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background-color: var(--light-bg);
+            padding-top: 80px;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-color) !important;
+        }
+
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: #e55a2b;
+            border-color: #e55a2b;
+        }
+
+        .wishlist-item {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .wishlist-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .remove-wishlist {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .remove-wishlist:hover {
+            background: #e55a2b;
+            transform: scale(1.1);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .empty-wishlist {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .empty-wishlist i {
+            font-size: 5rem;
+            color: #dee2e6;
+            margin-bottom: 30px;
+        }
+
+        .restaurant-name {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .item-rating {
+            color: #ffc107;
+        }
+
+        .item-price {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+            color: white;
+        }
+
+        .wishlist-stats {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .filter-buttons {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            border: 2px solid #e9ecef;
+            background: white;
+            color: var(--dark-text);
+            border-radius: 25px;
+            padding: 8px 20px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .footer {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 40px 0 20px 0;
+            margin-top: 50px;
+        }
+
+        .fade-out {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .wishlist-item {
+                padding: 20px;
+            }
+            
+            .remove-wishlist {
+                width: 35px;
+                height: 35px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">
+                <i class="fas fa-utensils"></i> FoodExpress
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./restaurants.html">Restaurants</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./orders.html">My Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./wishlist.html">Wishlist</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./payment.html">Payment</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">My Wishlist</h1>
+                    <p class="lead mb-0">Your saved favorite food items</p>
+                </div>
+                <div class="text-end">
+                    <i class="fas fa-heart fa-3x"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Wishlist Content -->
+    <div class="container">
+        <!-- Wishlist Stats -->
+        <div class="wishlist-stats">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalItems">8</div>
+                        <small class="text-muted">Total Items</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">5</div>
+                        <small class="text-muted">Restaurants</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">₹2,450</div>
+                        <small class="text-muted">Total Value</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <button class="btn btn-primary" onclick="addAllToCart()">
+                            <i class="fas fa-cart-plus"></i> Add All to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="filter-buttons">
+            <div class="d-flex flex-wrap align-items-center">
+                <span class="me-3 fw-bold">Filter by:</span>
+                <button class="filter-btn active" onclick="filterItems('all')">All Items</button>
+                <button class="filter-btn" onclick="filterItems('pizza')">Pizza</button>
+                <button class="filter-btn" onclick="filterItems('indian')">Indian</button>
+                <button class="filter-btn" onclick="filterItems('dessert')">Desserts</button>
+                <button class="filter-btn" onclick="filterItems('chinese')">Chinese</button>
+            </div>
+        </div>
+
+        <!-- Wishlist Items -->
+        <div class="row" id="wishlistContainer">
+            <!-- Wishlist Item 1 -->
+            <div class="col-lg-6 mb-4 wishlist-card" data-category="pizza">
+                <div class="wishlist-item">
+                    <button class="remove-wishlist" onclick="removeFromWishlist(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=200" class="img-fluid rounded" alt="Pasta">
+                        </div>
+                        <div class="col-md-8">
+                            <h5 class="mb-1">Creamy Alfredo Pasta</h5>
+                            <p class="restaurant-name mb-2">Pizza Palace</p>
+                            <p class="text-muted mb-2">Rich and creamy pasta with parmesan cheese and herbs</p>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="item-rating me-2">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <span class="text-dark ms-1">4.2</span>
+                                </div>
+                                <span class="badge bg-success ms-2">Bestseller</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="item-price">₹349</span>
+                                <button class="btn add-to-cart-btn" onclick="addToCart(this)">
+                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wishlist Item 2 -->
+            <div class="col-lg-6 mb-4 wishlist-card" data-category="indian">
+                <div class="wishlist-item">
+                    <button class="remove-wishlist" onclick="removeFromWishlist(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200" class="img-fluid rounded" alt="Soup">
+                        </div>
+                        <div class="col-md-8">
+                            <h5 class="mb-1">Chicken Biryani</h5>
+                            <p class="restaurant-name mb-2">Spice Garden</p>
+                            <p class="text-muted mb-2">Aromatic basmati rice with tender chicken pieces</p>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="item-rating me-2">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span class="text-dark ms-1">4.8</span>
+                                </div>
+                                <span class="badge bg-warning text-dark ms-2">Spicy</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="item-price">₹429</span>
+                                <button class="btn add-to-cart-btn" onclick="addToCart(this)">
+                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wishlist Item 3 -->
+            <div class="col-lg-6 mb-4 wishlist-card" data-category="pizza">
+                <div class="wishlist-item">
+                    <button class="remove-wishlist" onclick="removeFromWishlist(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <img src="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=200" class="img-fluid rounded" alt="Sandwich">
+                        </div>
+                        <div class="col-md-8">
+                            <h5 class="mb-1">Margherita Pizza</h5>
+                            <p class="restaurant-name mb-2">Pizza Palace</p>
+                            <p class="text-muted mb-2">Fresh tomatoes, mozzarella cheese, and basil leaves</p>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="item-rating me-2">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span class="text-dark ms-1">4.9</span>
+                                </div>
+                                <span class="badge bg-info text-white ms-2">Classic</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="item-price">₹299</span>
+                                <button class="btn add-to-cart-btn" onclick="addToCart(this)">
+                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wishlist Item 4 -->
+            <div class="col-lg-6 mb-4 wishlist-card" data-category="dessert">
+                <div class="wishlist-item">
+                    <button class="remove-wishlist" onclick="removeFromWishlist(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=200" class="img-fluid rounded" alt="Dessert">
+                        </div>
+                        <div class="col-md-8">
+                            <h5 class="mb-1">Chocolate Brownie</h5>
+                            <p class="restaurant-name mb-2">Sweet Treats</p>
+                            <p class="text-muted mb-2">Warm chocolate brownie with vanilla ice cream</p>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="item-rating me-2">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <span class="text-dark ms-1">4.3</span>
+                                </div>
+                                <span class="badge bg-danger text-white ms-2">Sweet</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="item-price">₹179</span>
+                                <button class="btn add-to-cart-btn" onclick="addToCart(this)">
+                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wishlist Item 5 -->
+            <div class="col-lg-6 mb-4 wishlist-card" data-category="chinese">
+                <div class="wishlist-item">
+                    <button class="remove-wishlist" onclick="removeFromWishlist(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200" class="img-fluid rounded" alt="Chinese">
+                        </div>
+                        <div class="col-md-8">
+                            <h5 class="mb-1">Hakka Noodles</h5>
+                            <p class="restaurant-name mb-2">China Garden</p>
+                            <p class="text-muted mb-2">Stir-fried noodles with fresh vegetables and sauces</p>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="item-rating me-2">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <span class="text-dark ms-1">4.1</span>
+                                </div>
+                                <span class="badge bg-secondary ms-2">Veg</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="item-price">₹249</span>
+                                <button class="btn add-to-cart-btn" onclick="addToCart(this)">
+                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wishlist Item 6 -->
+            <div class="col-lg-6 mb-4 wishlist-card" data-category="indian">
+                <div class="wishlist-item">
+                    <button class="remove-wishlist" onclick="removeFromWishlist(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <img src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=200" class="img-fluid rounded" alt="Indian">
+                        </div>
+                        <div class="col-md-8">
+                            <h5 class="mb-1">Butter Chicken</h5>
+                            <p class="restaurant-name mb-2">Spice Garden</p>
+                            <p class="text-muted mb-2">Creamy tomato-based curry with tender chicken</p>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="item-rating me-2">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span class="text-dark ms-1">4.7</span>
+                                </div>
+                                <span class="badge bg-success ms-2">Popular</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="item-price">₹389</span>
+                                <button class="btn add-to-cart-btn" onclick="addToCart(this)">
+                                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty Wishlist Message (Hidden by default) -->
+        <div class="empty-wishlist" id="emptyWishlist" style="display: none;">
+            <i class="fas fa-heart-broken"></i>
+            <h3 class="mb-3">Your Wishlist is Empty</h3>
+            <p class="text-muted mb-4">Looks like you haven't added any items to your wishlist yet. Start exploring our delicious menu!</p>
+            <a href="restaurants.html" class="btn btn-primary btn-lg">
+                <i class="fas fa-utensils me-2"></i> Browse Restaurants
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+     <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fas fa-utensils"></i> FoodExpress</h5>
+                    <p>Delivering delicious food to your doorstep with love and care. Your satisfaction is our priority.</p>
+                    <div class="social-links">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="../index.html" class="text-white-50">Home</a></li>
+                        <li><a href="restaurants.html" class="text-white-50">Restaurants</a></li>
+                        <li><a href="orders.html" class="text-white-50">My Orders</a></li>
+                        <li><a href="wishlist.html" class="text-white-50">Wishlist</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Support</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">Help Center</a></li>
+                        <li><a href="#" class="text-white-50">Terms of Service</a></li>
+                        <li><a href="#" class="text-white-50">Privacy Policy</a></li>
+                        <li><a href="#" class="text-white-50">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Contact Info</h6>
+                    <p class="text-white-50"><i class="fas fa-phone"></i> +91 98765 43210</p>
+                    <p class="text-white-50"><i class="fas fa-envelope"></i> support@foodexpress.com</p>
+                    <p class="text-white-50"><i class="fas fa-map-marker-alt"></i> Nagpur, Maharashtra, India</p>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p class="mb-0 text-white-50">&copy; 2025 FoodExpress. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Remove item from wishlist
+        function removeFromWishlist(button) {
+            const wishlistCard = button.closest('.col-lg-6');
+            
+            // Add fade out animation
+            wishlistCard.classList.add('fade-out');
+            
+            setTimeout(() => {
+                wishlistCard.remove();
+                updateWishlistStats();
+                checkEmptyWishlist();
+            }, 300);
+        }
+
+        // Add item to cart
+        function addToCart(button) {
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-check me-1"></i> Added!';
+            button.classList.add('btn-success');
+            button.classList.remove('add-to-cart-btn');
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('btn-success');
+                button.classList.add('add-to-cart-btn');
+            }, 2000);
+
+            // Show notification
+            alert('Item added to cart successfully! 🛒');
+        }
+
+        // Add all items to cart
+        function addAllToCart() {
+            const allButtons = document.querySelectorAll('.add-to-cart-btn');
+            let delay = 0;
+            
+            allButtons.forEach(button => {
+                setTimeout(() => {
+                    addToCart(button);
+                }, delay);
+                delay += 200;
+            });
+            
+            setTimeout(() => {
+                alert(`All ${allButtons.length} items added to cart! 🛒✨`);
+            }, delay);
+        }
+
+        // Filter wishlist items
+        function filterItems(category) {
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter items
+            const wishlistCards = document.querySelectorAll('.wishlist-card');
+            
+            wishlistCards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                    card.style.opacity = '1';
+                } else {
+                    card.style.opacity = '0';
+                    setTimeout(() => {
+                        card.style.display = 'none';
+                    }, 300);
+                }
+            });
+
+            // Update stats after filter
+            setTimeout(() => {
+                updateFilteredStats(category);
+            }, 300);
+        }
+
+        // Update wishlist statistics
+        function updateWishlistStats() {
+            const totalItems = document.querySelectorAll('.wishlist-card').length;
+            document.getElementById('totalItems').textContent = totalItems;
+            
+            if (totalItems === 0) {
+                checkEmptyWishlist();
+            }
+        }
+
+        // Update filtered statistics
+        function updateFilteredStats(category) {
+            const visibleItems = document.querySelectorAll(`.wishlist-card[data-category="${category}"]`).length;
+            if (category === 'all') {
+                document.getElementById('totalItems').textContent = document.querySelectorAll('.wishlist-card').length;
+            } else {
+                document.getElementById('totalItems').textContent = visibleItems;
+            }
+        }
+
+        // Check if wishlist is empty
+        function checkEmptyWishlist() {
+            const wishlistContainer = document.getElementById('wishlistContainer');
+            const emptyWishlist = document.getElementById('emptyWishlist');
+            
+            if (document.querySelectorAll('.wishlist-card').length === 0) {
+                wishlistContainer.style.display = 'none';
+                emptyWishlist.style.display = 'block';
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add smooth animations
+            const wishlistItems = document.querySelectorAll('.wishlist-item');
+            wishlistItems.forEach((item, index) => {
+                item.style.animationDelay = `${index * 0.1}s`;
+                item.classList.add('fade-in');
+            });
+
+            // Update initial stats
+            updateWishlistStats();
+        });
+
+        // Search functionality (if needed)
+        function searchWishlist() {
+            // Implementation for search functionality
+        }
+    </script>
+</body>
+</html>8">

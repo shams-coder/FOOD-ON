@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodExpress - Payment</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #2c3e50;
+            --accent-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background-color: var(--light-bg);
+            padding-top: 80px;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-color) !important;
+        }
+
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: #e55a2b;
+            border-color: #e55a2b;
+        }
+
+        .payment-form {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .payment-method {
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary-color);
+            background-color: #fff5f2;
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary-color);
+            background-color: #fff5f2;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.2);
+        }
+
+        .payment-method i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
+        }
+
+        .order-summary-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 100px;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .payment-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .step-number {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .qr-code {
+            border: 3px solid var(--primary-color);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            background: white;
+        }
+
+        .security-info {
+            background: #e8f5e8;
+            border: 1px solid #c3e6c3;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .footer {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 40px 0 20px 0;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .payment-form {
+                padding: 25px;
+            }
+            
+            .order-summary-card {
+                position: static;
+                margin-top: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+     <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">
+                <i class="fas fa-utensils"></i> FoodExpress
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./restaurants.html">Restaurants</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./orders.html">My Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./wishlist.html">Wishlist</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./payment.html">Payment</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-2">Secure Payment</h1>
+            <p class="lead mb-0">Complete your order with our secure payment system</p>
+        </div>
+    </section>
+
+    <!-- Payment Content -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="payment-form">
+                    <!-- Step 1: Payment Method -->
+                    <div class="payment-step">
+                        <div class="step-number">1</div>
+                        <h4 class="mb-0">Choose Payment Method</h4>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3">
+                            <div class="payment-method" onclick="selectPaymentMethod('card', this)">
+                                <i class="fas fa-credit-card"></i>
+                                <h6>Credit/Debit Card</h6>
+                                <small class="text-muted">Visa, Mastercard, Rupay</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="payment-method" onclick="selectPaymentMethod('upi', this)">
+                                <i class="fas fa-mobile-alt"></i>
+                                <h6>UPI Payment</h6>
+                                <small class="text-muted">Pay using UPI ID</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="payment-method" onclick="selectPaymentMethod('wallet', this)">
+                                <i class="fas fa-wallet"></i>
+                                <h6>Digital Wallet</h6>
+                                <small class="text-muted">Paytm, PhonePe, GPay</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Payment Form -->
+                    <div id="cardForm" class="payment-form-section" style="display: none;">
+                        <div class="payment-step">
+                            <div class="step-number">2</div>
+                            <h4 class="mb-0">Enter Card Details</h4>
+                        </div>
+
+                        <form>
+                            <div class="mb-3">
+                                <label class="form-label">Card Number</label>
+                                <input type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19">
+                                <div class="d-flex justify-content-end mt-2">
+                                    <i class="fab fa-cc-visa fa-2x me-2 text-primary"></i>
+                                    <i class="fab fa-cc-mastercard fa-2x me-2 text-warning"></i>
+                                    <i class="fab fa-cc-amex fa-2x text-info"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Expiry Date</label>
+                                    <input type="text" class="form-control" placeholder="MM/YY" maxlength="5">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">CVV</label>
+                                    <input type="text" class="form-control" placeholder="123" maxlength="4">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Cardholder Name</label>
+                                <input type="text" class="form-control" placeholder="John Doe">
+                            </div>
+                        </form>
+
+                        <div class="security-info">
+                            <i class="fas fa-shield-alt text-success me-2"></i>
+                            <strong>Your payment is secured with 256-bit SSL encryption</strong>
+                        </div>
+                    </div>
+
+                    <!-- UPI Payment Form -->
+                    <div id="upiForm" class="payment-form-section" style="display: none;">
+                        <div class="payment-step">
+                            <div class="step-number">2</div>
+                            <h4 class="mb-0">UPI Payment</h4>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Enter UPI ID</label>
+                                    <input type="text" class="form-control" placeholder="yourname@upi">
+                                </div>
+                                <button class="btn btn-outline-primary w-100" onclick="verifyUPI()">Verify UPI ID</button>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="qr-code">
+                                    <img src="https://via.placeholder.com/150x150?text=QR+CODE" class="img-fluid mb-3" alt="QR Code">
+                                    <h6>Scan to Pay ₹889</h6>
+                                    <small class="text-muted">Use any UPI app to scan and pay</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wallet Payment Form -->
+                    <div id="walletForm" class="payment-form-section" style="display: none;">
+                        <div class="payment-step">
+                            <div class="step-number">2</div>
+                            <h4 class="mb-0">Select Digital Wallet</h4>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="payment-method" onclick="selectWallet('paytm')">
+                                    <i class="fas fa-mobile text-primary"></i>
+                                    <h6>Paytm</h6>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="payment-method" onclick="selectWallet('phonepe')">
+                                    <i class="fas fa-phone text-success"></i>
+                                    <h6>PhonePe</h6>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="payment-method" onclick="selectWallet('gpay')">
+                                    <i class="fab fa-google-pay text-warning"></i>
+                                    <h6>Google Pay</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Address -->
+                    <div class="mt-5">
+                        <div class="payment-step">
+                            <div class="step-number">3</div>
+                            <h4 class="mb-0">Delivery Address</h4>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" placeholder="John Doe" value="John Doe">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" placeholder="+91 98765 43210" value="+91 98765 43210">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Complete Address</label>
+                            <textarea class="form-control" rows="3" placeholder="Enter your complete delivery address">123 Main Street, Near City Mall, Nagpur, Maharashtra 440001</textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Landmark</label>
+                                <input type="text" class="form-control" placeholder="Near XYZ Mall" value="Near City Mall">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Delivery Instructions</label>
+                                <input type="text" class="form-control" placeholder="Ring doorbell, call on arrival">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Place Order Button -->
+                    <div class="text-center mt-4">
+                        <button class="btn btn-primary btn-lg px-5" onclick="processPayment()">
+                            <i class="fas fa-lock me-2"></i>Pay ₹889 & Place Order
+                        </button>
+                        <p class="text-muted mt-2 small">
+                            <i class="fas fa-shield-alt"></i> Your payment information is secure and encrypted
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="col-lg-4">
+                <div class="order-summary-card">
+                    <h5 class="mb-3">Order Summary</h5>
+                    <hr>
+
+                    <!-- Order Items -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Margherita Pizza × 2</span>
+                        <span>₹598</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Chicken Burger × 1</span>
+                        <span>₹199</span>
+                    </div>
+                    <hr>
+
+                    <!-- Costs Breakdown -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Item Total</span>
+                        <span>₹797</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Fee</span>
+                        <span>₹50</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Platform Fee</span>
+                        <span>₹5</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>GST</span>
+                        <span>₹37</span>
+                    </div>
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold h5">
+                        <span>Total Amount</span>
+                        <span class="text-primary">₹889</span>
+                    </div>
+
+                    <!-- Estimated Delivery Time -->
+                    <div class="bg-light p-3 rounded mt-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-clock text-primary me-2"></i>
+                            <div>
+                                <strong>Delivery Time</strong>
+                                <br>
+                                <small class="text-muted">30-40 minutes</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Restaurant Info -->
+                    <div class="bg-light p-3 rounded mt-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-store text-primary me-2"></i>
+                            <div>
+                                <strong>Pizza Palace</strong>
+                                <br>
+                                <small class="text-muted">Italian • Pizza • Pasta</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fas fa-utensils"></i> FoodExpress</h5>
+                    <p>Delivering delicious food to your doorstep with love and care. Your satisfaction is our priority.</p>
+                    <div class="social-links">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="../index.html" class="text-white-50">Home</a></li>
+                        <li><a href="restaurants.html" class="text-white-50">Restaurants</a></li>
+                        <li><a href="orders.html" class="text-white-50">My Orders</a></li>
+                        <li><a href="wishlist.html" class="text-white-50">Wishlist</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Support</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">Help Center</a></li>
+                        <li><a href="#" class="text-white-50">Terms of Service</a></li>
+                        <li><a href="#" class="text-white-50">Privacy Policy</a></li>
+                        <li><a href="#" class="text-white-50">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6>Contact Info</h6>
+                    <p class="text-white-50"><i class="fas fa-phone"></i> +91 98765 43210</p>
+                    <p class="text-white-50"><i class="fas fa-envelope"></i> support@foodexpress.com</p>
+                    <p class="text-white-50"><i class="fas fa-map-marker-alt"></i> Nagpur, Maharashtra, India</p>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p class="mb-0 text-white-50">&copy; 2025 FoodExpress. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let selectedPaymentMethod = '';
+
+        // Payment method selection
+        function selectPaymentMethod(method, element) {
+            // Remove selected class from all payment methods
+            document.querySelectorAll('.payment-method').forEach(pm => {
+                pm.classList.remove('selected');
+            });
+
+            // Add selected class to clicked element
+            element.classList.add('selected');
+            selectedPaymentMethod = method;
+
+            // Hide all payment forms
+            document.querySelectorAll('.payment-form-section').forEach(form => {
+                form.style.display = 'none';
+            });
+
+            // Show selected payment form
+            if (method === 'card') {
+                document.getElementById('cardForm').style.display = 'block';
+            } else if (method === 'upi') {
+                document.getElementById('upiForm').style.display = 'block';
+            } else if (method === 'wallet') {
+                document.getElementById('walletForm').style.display = 'block';
+            }
+
+            // Smooth scroll to payment form
+            setTimeout(() => {
+                document.querySelector('.payment-form-section').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 100);
+        }
+
+        // Wallet selection
+        function selectWallet(walletType) {
+            alert(`Redirecting to ${walletType.charAt(0).toUpperCase() + walletType.slice(1)} for payment...`);
+        }
+
+        // Verify UPI ID
+        function verifyUPI() {
+            const upiId = document.querySelector('#upiForm input').value;
+            if (upiId) {
+                alert(`UPI ID ${upiId} verified successfully!`);
+            } else {
+                alert('Please enter a valid UPI ID');
+            }
+        }
+
+        // Process payment
+        function processPayment() {
+            if (!selectedPaymentMethod) {
+                alert('Please select a payment method first');
+                return;
+            }
+
+            // Show loading state
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing Payment...';
+            button.disabled = true;
+
+            // Simulate payment processing
+            setTimeout(() => {
+                alert('🎉 Payment Successful!\n\nOrder #12347 has been placed successfully.\nEstimated delivery: 30-40 minutes\n\nYou will receive SMS and email confirmation shortly.');
+                
+                // Reset button
+                button.innerHTML = originalText;
+                button.disabled = false;
+                
+                // Redirect to orders page
+                window.location.href = 'orders.html';
+            }, 3000);
+        }
+
+        // Card number formatting
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardNumberInput = document.querySelector('input[placeholder="1234 5678 9012 3456"]');
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
+                    let formattedInputValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                    e.target.value = formattedInputValue;
+                });
+            }
+
+            // Expiry date formatting
+            const expiryInput = document.querySelector('input[placeholder="MM/YY"]');
+            if (expiryInput) {
+                expiryInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                    }
+                    e.target.value = value;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
